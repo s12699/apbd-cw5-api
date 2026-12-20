@@ -43,5 +43,56 @@ public class RoomsController : ControllerBase
 
         return Ok(rooms);
     }
-    
+
+    [HttpGet("{id:int}")]
+    public ActionResult<Room> GetById([FromRoute] int id)
+    {
+        var room = InMemoryData.Rooms.FirstOrDefault(r => r.Id == id);
+        return room is null ? NotFound() : Ok(room);
+    }
+
+    [HttpPut]
+    public ActionResult<Room> Create([FromBody] Room room)
+    {
+        room.Id = InMemoryData.Rooms.Select(r => r.Id).DefaultIfEmpty(0).Max() + 1;
+        InMemoryData.Rooms.Add(room);
+
+        return CreatedAtAction(nameof(GetById), new { id = room.Id }, room);
+    }
+
+    [HttpPut("id:int")]
+    public ActionResult<Room> Update([FromRoute] int id, [FromBody] Room updatedRoom)
+    {
+        var room = InMemoryData.Rooms.FirstOrDefault(r => r.Id == id);
+
+        if (room is null)
+        {
+            return NotFound();
+        }
+
+        room.Name = updatedRoom.Name;
+        room.BuildingCode = updatedRoom.BuildingCode;
+        room.Floor = updatedRoom.Floor;
+        room.Capacity = updatedRoom.Capacity;
+        room.HasProjector = updatedRoom.HasProjector;
+        room.IsActive = updatedRoom.IsActive;
+
+        return Ok(room);
+    }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete([FromRoute] int id)
+    {
+        var room = InMemoryData.Rooms.FirstOrDefault(r => r.Id == id);
+
+        if (room is null)
+        {
+            return NotFound();
+        }
+
+        InMemoryData.Rooms.Remove(room);
+
+        return NoContent();
+    }
+
 }
