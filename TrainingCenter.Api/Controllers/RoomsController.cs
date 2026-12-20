@@ -51,7 +51,7 @@ public class RoomsController : ControllerBase
         return room is null ? NotFound() : Ok(room);
     }
 
-    [HttpPut]
+    [HttpPost]
     public ActionResult<Room> Create([FromBody] Room room)
     {
         room.Id = InMemoryData.Rooms.Select(r => r.Id).DefaultIfEmpty(0).Max() + 1;
@@ -60,7 +60,7 @@ public class RoomsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = room.Id }, room);
     }
 
-    [HttpPut("id:int")]
+    [HttpPut("{id:int}")]
     public ActionResult<Room> Update([FromRoute] int id, [FromBody] Room updatedRoom)
     {
         var room = InMemoryData.Rooms.FirstOrDefault(r => r.Id == id);
