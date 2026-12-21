@@ -42,4 +42,58 @@ public class ReservationController : ControllerBase
         return reservation is null ? NotFound() : Ok(reservation);
     }
 
+    [HttpPost]
+    public ActionResult<Reservation> Create([FromBody] Reservation reservation)
+    {
+        var error = CheckBusinessRules(reservation, ignoredReservationId: null);
+
+        if (error is not null)
+        {
+            return error;
+        }
+
+        reservation.Id = InMemoryData.Reservations.Select(r => r.Id).DefaultIfEmpty(0).Max() + 1;
+        InMemoryData.Reservations.Add(reservation);
+
+        return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, reservation);
+    }
+
+    private ObjectResult? CheckBusinessRules(Reservation reservation, int? ignoredReservationId)
+    {
+        var room = InMemoryData.Rooms.FirstOrDefault(r => r.Id == reservation.RoomId);
+
+        if (room is null)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound,
+                detail: $"Room {reservation.RoomId} does not exists");
+        }
+
+        if (!room.IsActive)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                detail: $"Room {room.Id} is inactive and cannot be reserved");
+        }
+
+        if (reservation.Status == ReservationStatus.Cancelled)
+        {
+            return null;
+        }
+
+        var overlapping = InMemoryData.Reservations.FirstOrDefault(r =>
+            r.Id != ignoredReservationId &&
+            r.RoomId == reservation.RoomId &&
+            r.Date == reservation.Date &&
+            r.Status != ReservationStatus.Cancelled &&
+            r.StartTime < reservation.EndTime);
+
+        if (overlapping is not null)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                detail:
+                $"Room {room.Id} is already reserver from {overlapping.StartTime} to {overlapping.EndTime} (reservation {overlapping.Id}");
+        }
+
+        return null;
+    }
+
 }
