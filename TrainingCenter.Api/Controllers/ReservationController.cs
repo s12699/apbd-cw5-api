@@ -58,6 +58,51 @@ public class ReservationController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, reservation);
     }
 
+    [HttpPut("{id:int}")]
+    public ActionResult<Reservation> Update([FromRoute] int id, [FromBody] Reservation updatedReservation)
+    {
+
+        var reservation = InMemoryData.Reservations.FirstOrDefault(r => r.Id == id);
+
+        if (reservation is null)
+        {
+            return NotFound();
+        }
+
+        var error = CheckBusinessRules(updatedReservation, ignoredReservationId: id);
+
+        if (error is not null)
+        {
+            return error;
+        }
+
+        reservation.RoomId = updatedReservation.RoomId;
+        reservation.OrganizerName = updatedReservation.OrganizerName;
+        reservation.Topic = updatedReservation.Topic;
+        reservation.Date = updatedReservation.Date;
+        reservation.StartTime = updatedReservation.StartTime;
+        reservation.EndTime = updatedReservation.EndTime;
+        reservation.Status = updatedReservation.Status;
+
+        return Ok(reservation);
+    }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete([FromRoute] int id)
+    {
+
+        var reservation = InMemoryData.Reservations.FirstOrDefault(r => r.Id == id);
+
+        if (reservation is null)
+        {
+            return NotFound();
+        }
+
+        InMemoryData.Reservations.Remove(reservation);
+
+        return NoContent();
+    }
+
     private ObjectResult? CheckBusinessRules(Reservation reservation, int? ignoredReservationId)
     {
         var room = InMemoryData.Rooms.FirstOrDefault(r => r.Id == reservation.RoomId);
