@@ -98,6 +98,12 @@ public class ReservationController : ControllerBase
             return NotFound();
         }
 
+        if (InMemoryData.Reservations.Any(r => r.RoomId == id))
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict,
+                detail: $"Room {id} has reservations and cannot be deleted");
+        }
+        
         InMemoryData.Reservations.Remove(reservation);
 
         return NoContent();
