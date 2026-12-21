@@ -6,7 +6,7 @@ namespace TrainingCenter.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ReservationController : ControllerBase
+public class ReservationsController : ControllerBase
 {
 
     [HttpGet]
@@ -135,7 +135,8 @@ public class ReservationController : ControllerBase
             r.RoomId == reservation.RoomId &&
             r.Date == reservation.Date &&
             r.Status != ReservationStatus.Cancelled &&
-            r.StartTime < reservation.EndTime);
+            r.StartTime < reservation.EndTime &&
+            reservation.StartTime < r.EndTime);
 
         if (overlapping is not null)
         {
