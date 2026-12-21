@@ -9,7 +9,7 @@ public class Reservation : IValidatableObject
     
     public int RoomId { get; set; }
 
-    [Required] public string OrganizeName { get; set; } = string.Empty;
+    [Required] public string OrganizerName { get; set; } = string.Empty;
 
     [Required] public string Topic { get; set; } = string.Empty;
     
